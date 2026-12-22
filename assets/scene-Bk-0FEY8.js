@@ -1,4 +1,4 @@
-import{t as e}from"./index-DMEsEJyw.js";var t=`#version 300 es
+import{t as e}from"./index-DqueBvts.js";var t=`#version 300 es
 in vec2 corner;
 out vec2 q;
 void main() { q = corner; gl_Position = vec4(corner, 0., 1.); }`,n=`#version 300 es
