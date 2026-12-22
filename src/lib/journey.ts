@@ -3,7 +3,7 @@ import Lenis from "lenis";
 /**
  * The whole page is one request travelling through the system.
  * Each section is a station on the route; the 3D camera sits at a station's
- * point on the curve while that section is centred on screen, and travels
+ * point on the curve for as long as that section fills the screen, and travels
  * between stations as the reader scrolls from one section to the next.
  */
 export const STATIONS = [
@@ -60,23 +60,29 @@ export function scrollToId(id: string) {
 
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
-/** Scroll position at which each section's centre sits at the screen's centre. */
-function anchors(): number[] {
+/**
+ * The scroll range over which each section holds the screen. A section taller
+ * than the screen holds it from its top edge to its bottom edge.
+ */
+function holds(): { from: number; to: number }[] {
   const vh = window.innerHeight;
   const max = document.documentElement.scrollHeight - vh;
   return STATIONS.map((s, i) => {
     const el = document.getElementById(s.id);
-    if (!el) return 0;
+    if (!el) return { from: 0, to: 0 };
     const top = el.getBoundingClientRect().top + window.scrollY;
-    if (i === 0) return 0;
-    if (i === STATIONS.length - 1) return max;
-    return Math.min(max, Math.max(0, top + Math.min(el.offsetHeight, vh) / 2 - vh / 2));
+    const inset = (Math.min(el.offsetHeight, vh) - vh) / 2;
+    const clamp = (y: number) => Math.min(max, Math.max(0, y));
+    return {
+      from: i === 0 ? 0 : clamp(top + inset),
+      to: i === STATIONS.length - 1 ? max : clamp(top + el.offsetHeight - vh - inset),
+    };
   });
 }
 
 export function startJourney(reducedMotion: boolean) {
-  let marks = anchors();
-  const remeasure = () => (marks = anchors());
+  let marks = holds();
+  const remeasure = () => (marks = holds());
   const ro = new ResizeObserver(remeasure);
   ro.observe(document.body);
   window.addEventListener("resize", remeasure);
@@ -91,13 +97,14 @@ export function startJourney(reducedMotion: boolean) {
     journey.progress = Math.min(1, Math.max(0, y / max));
 
     let i = 0;
-    while (i < marks.length - 2 && y > marks[i + 1]) i++;
-    const a = marks[i];
-    const b = marks[i + 1] ?? a;
+    while (i < marks.length - 1 && y >= marks[i + 1].from) i++;
+    const next = Math.min(i + 1, marks.length - 1);
+    const a = marks[i].to;
+    const b = marks[next].from;
     const local = b > a ? Math.min(1, Math.max(0, (y - a) / (b - a))) : 0;
     const eased = smooth(local);
-    journey.t = STATIONS[i].t + (STATIONS[i + 1].t - STATIONS[i].t) * eased;
-    const nearest = local < 0.5 ? i : i + 1;
+    journey.t = STATIONS[i].t + (STATIONS[next].t - STATIONS[i].t) * eased;
+    const nearest = local < 0.5 ? i : next;
     journey.dwell = 1 - Math.min(1, Math.abs(local - (nearest === i ? 0 : 1)) * 2.2);
     journey.station = nearest;
     if (nearest !== last) {

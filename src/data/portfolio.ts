@@ -1,3 +1,22 @@
+import joyboxShot from "../assets/work/joybox.jpg";
+import nourShot from "../assets/work/nour.jpg";
+import sheikhAnasShot from "../assets/work/sheikh-anas.jpg";
+
+export interface Project {
+  name: string;
+  description: string;
+  tech: string[];
+  type: string;
+  color: string;
+  icon: string;
+  /** public address, when the project has one */
+  url?: string;
+  /** screenshot of the live site */
+  image?: string;
+  /** shown in place of a screenshot for systems that are not public */
+  metrics?: { value: string; label: string }[];
+}
+
 export const portfolio = {
   personal: {
     name: "Homam Almasri",
@@ -147,6 +166,10 @@ export const portfolio = {
       type: "Full Build",
       color: "#22c55e",
       icon: "🚚",
+      metrics: [
+        { value: "330+", label: "automated tests" },
+        { value: "Every sheet", label: "recalculated against frozen production data before a deploy" },
+      ],
     },
     {
       name: "JoyBox Website — The Box",
@@ -156,6 +179,8 @@ export const portfolio = {
       type: "Frontend (AI-Guided)",
       color: "#10b981",
       icon: "📦",
+      url: "https://joybox-me.com/en/",
+      image: joyboxShot,
     },
     {
       name: "Zahi ERP — Accounting & Distribution",
@@ -165,6 +190,10 @@ export const portfolio = {
       type: "ERP / Accounting",
       color: "#0ea5e9",
       icon: "🏢",
+      metrics: [
+        { value: "34", label: "reports audited against the database" },
+        { value: "27", label: "incorrect columns flagged" },
+      ],
     },
     {
       name: "Sheikh Anas Al-Dawamneh Platform",
@@ -174,6 +203,8 @@ export const portfolio = {
       type: "Full-Stack (AI-Guided)",
       color: "#d97706",
       icon: "🕌",
+      url: "https://anasdawamna.com/",
+      image: sheikhAnasShot,
     },
     {
       name: "Nour Organization Website",
@@ -183,6 +214,8 @@ export const portfolio = {
       type: "Full-Stack (AI-Guided)",
       color: "#f43f5e",
       icon: "🕊️",
+      url: "https://nour-org.joybox-me.com/",
+      image: nourShot,
     },
     {
       name: "Riad Alsalheen TV App",
@@ -292,7 +325,7 @@ export const portfolio = {
       color: "#dc2626",
       icon: "💎",
     },
-  ],
+  ] as Project[],
 
   languages: [
     { name: "Arabic", level: "Native", flag: "🇸🇾" },

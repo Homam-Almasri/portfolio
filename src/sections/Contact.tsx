@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 import SectionHead from "../components/SectionHead";
-import VisitorCounter from "../components/VisitorCounter";
 import { portfolio } from "../data/portfolio";
 
 const { personal, languages } = portfolio;
@@ -57,7 +56,7 @@ export default function Contact() {
               <span className="response__lights" aria-hidden>
                 <i /> <i /> <i />
               </span>
-              <span>response · homam-almasri.dev</span>
+              <span>response · homam-almasri.github.io</span>
             </div>
             <div className="response__headers">
               <p>
@@ -112,7 +111,6 @@ export default function Contact() {
           <p>
             © {new Date().getFullYear()} {personal.name} · Built with React, Three.js and a lot of requests
           </p>
-          <VisitorCounter goatcounterCode="homam" />
         </footer>
       </div>
     </section>

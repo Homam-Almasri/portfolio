@@ -1,73 +1,32 @@
-# React + TypeScript + Vite
+# Homam Almasri — portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Live at **https://homam-almasri.github.io/portfolio/**
 
-Currently, two official plugins are available:
+The page is one HTTP request travelling through a system. Each section is a station on its route, and a 3D camera moves along that route as you scroll.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- React 19, TypeScript, Vite
+- Three.js through React Three Fiber for the 3D scene
+- Framer Motion for the interface, Lenis for smooth scrolling
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## How it is put together
 
-## Expanding the ESLint configuration
+| Path | What it holds |
+| --- | --- |
+| `src/data/portfolio.ts` | All the content: experience, projects, skills, contact details |
+| `src/lib/journey.ts` | Maps the scroll position to a station and a point on the camera's route |
+| `src/components/World.tsx` | The 3D scene, loaded separately from the page |
+| `src/sections/` | One file per section |
+| `cv.html` | Source of `public/Homam-Almasri-CV.pdf` |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+The scene draws fewer nodes on phones, stays still when the visitor prefers reduced motion, and is replaced by a flat background when WebGL is not available.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Run it
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+`npm run build` type-checks and builds into `dist`. `npm run deploy` builds and publishes to GitHub Pages.

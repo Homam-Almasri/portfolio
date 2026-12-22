@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import Loader from "./components/Loader";
 import Hud from "./components/Hud";
 import Cursor from "./components/Cursor";
@@ -17,6 +17,7 @@ const calm = typeof window !== "undefined" && matchMedia("(prefers-reduced-motio
 export default function App() {
   const [ready, setReady] = useState(false);
   const [gl] = useState(() => webglAvailable());
+  const begin = useCallback(() => setReady(true), []);
 
   useEffect(() => startJourney(calm), []);
 
@@ -38,7 +39,7 @@ export default function App() {
         <div className="world world--flat" />
       )}
       <div className="grain" aria-hidden="true" />
-      <Loader calm={calm} onDone={() => setReady(true)} />
+      <Loader calm={calm} onDone={begin} />
       <Hud ready={ready} />
       <Cursor />
       <main className="page">
