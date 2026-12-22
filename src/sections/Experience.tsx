@@ -1,96 +1,77 @@
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
-import { useRef, useState } from "react";
-import SectionHead from "../components/SectionHead";
-import { portfolio } from "../data/portfolio";
+import { useState, type CSSProperties } from "react";
+import { portfolio, type Job } from "../data/portfolio";
+import { lit } from "../lib/lights";
+import { useSeen } from "../lib/use-seen";
 
-const LEVEL: Record<string, { tag: string; cls: string }> = {
-  "Technical Project Manager": { tag: "LEAD", cls: "lead" },
-  "Freelance & Contract Work": { tag: "SHIP", cls: "ship" },
-  "Back-End Laravel Developer": { tag: "BUILD", cls: "build" },
+/* The chart runs from January 2023 to the end of the current year. */
+const FIRST_YEAR = 2023;
+const now = new Date();
+const YEARS = Array.from({ length: now.getFullYear() - FIRST_YEAR + 1 }, (_, i) => FIRST_YEAR + i);
+const MONTHS = YEARS.length * 12;
+
+const month = ([year, m]: [number, number]) => (year - FIRST_YEAR) * 12 + (m - 1);
+
+/** Where a job sits on the chart; its last month counts in full. */
+const span = (job: Job) => {
+  const from = month(job.start);
+  const to = month(job.end ?? [now.getFullYear(), now.getMonth() + 1]) + 1;
+  return { "--from": from / MONTHS, "--size": (to - from) / MONTHS } as CSSProperties;
 };
 
 export default function Experience() {
-  const [open, setOpen] = useState(0);
-  const list = useRef<HTMLOListElement>(null);
-  const { scrollYProgress } = useScroll({ target: list, offset: ["start 0.7", "end 0.6"] });
-  const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const [picked, setPicked] = useState(0);
+  const [ref, seen] = useSeen<HTMLDivElement>();
+  const { experience, education } = portfolio;
+  const job = experience[picked];
 
   return (
-    <section className="station experience" id="experience">
-      <div className="station__inner">
-        <SectionHead
-          num="02"
-          route="/experience"
-          title={<>The <em>log</em></>}
-          sub="Every entry since the first commit. Open one to read its trace."
-        />
-
-        <ol ref={list} className="log">
-          <span className="log__rail" aria-hidden>
-            <motion.span className="log__rail-fill" style={{ scaleY: fill }} />
-          </span>
-          {portfolio.experience.map((job, i) => {
-            const level = LEVEL[job.title] ?? { tag: "QA", cls: "qa" };
-            const isOpen = open === i;
-            return (
-              <motion.li
-                key={job.title + job.period}
-                className={`log__entry ${isOpen ? "is-open" : ""}`}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.4 }}
-                transition={{ duration: 0.7, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <button className="log__head" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen}>
-                  <span className="log__node" aria-hidden />
-                  <span className="log__time">{job.period}</span>
-                  <span className={`log__level log__level--${level.cls}`}>{level.tag}</span>
-                  <span className="log__title">
-                    {job.title}
-                    <span className="log__company"> @ {job.company}</span>
+    <section className="jobs" id="experience" {...lit("amethyst")}>
+      <h2>Experience</h2>
+      <p className="jobs__hint">Pick a job to read what I did in it.</p>
+      <div ref={ref} className={`chart ${seen ? "is-seen" : ""}`} style={{ "--years": YEARS.length } as CSSProperties}>
+        <div className="chart__years" aria-hidden="true">
+          {YEARS.map((y) => (
+            <span key={y}>{y}</span>
+          ))}
+        </div>
+        <ol>
+          {experience.map((j, i) => (
+            <li key={j.title}>
+              <button onClick={() => setPicked(i)} aria-pressed={picked === i} aria-controls="job">
+                <span className="chart__job">
+                  <span className="chart__title">{j.title}</span>
+                  <span className="chart__at">
+                    {j.company}, {j.period}
                   </span>
-                  <span className="log__toggle" aria-hidden>{isOpen ? "−" : "+"}</span>
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      className="log__body"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                      <p className="log__where">
-                        {job.location} · {job.type} · {job.duration}
-                      </p>
-                      <ul className="log__trace">
-                        {job.highlights.map((h, k) => (
-                          <li key={k}>
-                            <span className="log__ln">{String(k + 1).padStart(2, "0")}</span>
-                            {h}
-                          </li>
-                        ))}
-                      </ul>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.li>
-            );
-          })}
-          {portfolio.education.map((e) => (
-            <li key={e.degree} className="log__entry log__entry--edu">
-              <div className="log__head log__head--static">
-                <span className="log__node" aria-hidden />
-                <span className="log__time">{e.period}</span>
-                <span className="log__level log__level--edu">INIT</span>
-                <span className="log__title">
-                  {e.degree}
-                  <span className="log__company"> @ {e.institution} · GPA {e.gpa}</span>
                 </span>
-              </div>
+                <span className="chart__track" aria-hidden="true">
+                  <span className="chart__bar" style={span(j)} />
+                </span>
+              </button>
             </li>
           ))}
         </ol>
+      </div>
+      <div className="job" id="job" aria-live="polite">
+        <div>
+          <h3>{job.title}</h3>
+          <p>
+            {job.company}
+            <br />
+            {job.type}, {job.location}
+          </p>
+        </div>
+        <ul>
+          {job.highlights.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+      </div>
+      <div className="job">
+        <h3>Education</h3>
+        <p className="jobs__degree">
+          {education.degree}, {education.institution}, {education.period}. GPA {education.gpa}.
+        </p>
       </div>
     </section>
   );

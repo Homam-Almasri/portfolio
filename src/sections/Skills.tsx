@@ -1,62 +1,46 @@
-import { motion } from "framer-motion";
-import SectionHead from "../components/SectionHead";
+import type { CSSProperties } from "react";
 import { portfolio } from "../data/portfolio";
+import { lit } from "../lib/lights";
+import { whole } from "../lib/text";
+import { useSeen } from "../lib/use-seen";
 
 const { skills } = portfolio;
 
-const SERVICES = [
-  { key: "backend", name: "backend", color: "#4de2ff", items: skills.backend.map((s) => s.name) },
-  { key: "management", name: "leadership", color: "#ffb547", items: skills.management.map((s) => s.name) },
-  { key: "frontend", name: "frontend", color: "#ff5fa2", items: skills.frontend.map((s) => s.name) },
-  { key: "tools", name: "infra & tools", color: "#3dffa2", items: skills.tools.map((s) => s.name) },
-  { key: "concepts", name: "architecture", color: "#8b7bff", items: skills.concepts },
+/* tallest in the middle, like the columns at the top of the page */
+const GROUPS = [
+  { name: "Tools", items: skills.tools, tall: 0, tone: 1 },
+  { name: "Leading teams", items: skills.management, tall: 0.62, tone: 2 },
+  { name: "Backend", items: skills.backend, tall: 1, tone: 3 },
+  { name: "Architecture", items: skills.concepts, tall: 0.62, tone: 2 },
+  { name: "Front end", items: skills.frontend, tall: 0, tone: 1 },
 ];
 
 export default function Skills() {
+  const [ref, seen] = useSeen<HTMLDivElement>();
   return (
-    <section className="station skills" id="skills">
-      <div className="station__inner station__inner--wide">
-        <SectionHead
-          num="04"
-          route="/stack"
-          title={<>The <em>stack</em>, as a service map</>}
-          sub="Every service is up. The network behind this page lights up while you're here."
-        />
-
-        <div className="services">
-          {SERVICES.map((svc, i) => (
-            <motion.div
-              key={svc.key}
-              className={`service service--${svc.key}`}
-              style={{ "--accent": svc.color } as React.CSSProperties}
-              initial={{ opacity: 0, y: 30, scale: 0.98 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.8, delay: i * 0.07, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="service__head">
-                <span className="service__name">svc/{svc.name}</span>
-                <span className="service__ok">
-                  <span className="pulse-dot" /> healthy
-                </span>
-              </div>
-              <ul className="service__items">
-                {svc.items.map((it, k) => (
-                  <motion.li
-                    key={it}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: 0.2 + k * 0.05 }}
-                    data-hot
-                  >
-                    {it}
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-          ))}
-        </div>
+    <section className="skills" id="skills" {...lit("lime")}>
+      <h2>Skills</h2>
+      <div ref={ref} className={`skills__columns ${seen ? "is-seen" : ""}`}>
+        {GROUPS.map((g, i) => (
+          <div
+            key={g.name}
+            style={
+              {
+                "--i": Math.abs(i - 2),
+                "--tall": g.tall,
+                "--tone": `var(--c${g.tone})`,
+                "--text": g.tone > 2 ? "var(--c0)" : "#fff",
+              } as CSSProperties
+            }
+          >
+            <h3>{g.name}</h3>
+            <ul>
+              {g.items.map((s) => (
+                <li key={s}>{whole(s)}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </section>
   );
