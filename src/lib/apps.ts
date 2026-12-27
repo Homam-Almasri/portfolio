@@ -1,3 +1,4 @@
+import { PICTURES_IN, type PictureFile } from "../data/apps";
 import type { Kit, Program } from "./scene";
 import {
   ATHLETE,
@@ -70,7 +71,7 @@ const AWAY = 13; // from the camera
 
 /* the pages of pictures: src/assets/apps, made from the apps themselves */
 const TREE_CELL = { w: 512, h: 883, foot: 547, globe: 158, unit: 441.5 };
-const PRESS = { cols: 10, rows: 3, poses: 30, w: 400, h: 683 };
+const PRESS = { cols: 10, rows: 3, poses: 30, w: 372, h: 635 };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -167,7 +168,7 @@ export interface Apps {
   dispose: () => void;
 }
 
-export function createApps({ gl, program, common, wake }: Kit, files: Record<string, string>): Apps | null {
+export function createApps({ gl, program, common, wake }: Kit, files: PictureFile[]): Apps | null {
   const section = document.querySelector<HTMLElement>("[data-scene='apps']");
   const stage = section?.firstElementChild as HTMLElement | null;
   if (!section || !stage) return null;
@@ -231,43 +232,53 @@ export function createApps({ gl, program, common, wake }: Kit, files: Record<str
   const pictures = new Map<string, WebGLTexture>();
   let asked = false;
   let gone = false;
-  const fetchAll = () => {
-    if (asked) return;
-    asked = true;
-    for (const [key, url] of Object.entries(files)) {
-      const cut = key === "press";
-      /* decoded away from the page's own thread, so nothing stutters while the reader is already on the way down */
-      const ready = fetch(url)
-        .then((r) => r.blob())
-        .then((blob) => createImageBitmap(blob, { premultiplyAlpha: cut ? "premultiply" : "none", colorSpaceConversion: "none" }))
-        .catch(async () => {
-          const image = new Image();
-          image.src = url;
-          await image.decode();
-          return image;
-        });
-      ready
-        .then((image) => {
-          if (gone || gl.isContextLost()) return;
-          const texture = gl.createTexture();
-          gl.bindTexture(gl.TEXTURE_2D, texture);
-          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, cut);
-          gl.texImage2D(gl.TEXTURE_2D, 0, cut ? gl.RGBA : gl.RGB, cut ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, image);
-          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          // a page of many small pictures would bleed into itself if it were shrunk
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, cut || key === "tree" ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
-          if (!cut && key !== "tree") gl.generateMipmap(gl.TEXTURE_2D);
-          pictures.set(key, texture);
-          if ("close" in image) image.close();
-          wake();
-        })
-        .catch(() => {});
+  let avif = true;
+  const bring = async ({ key, urls }: PictureFile) => {
+    /* the athlete is cut out; everything else fills its picture */
+    const cut = key === "press" || key === "pose";
+    for (const url of urls) {
+      const light = url.endsWith(".avif");
+      if (light && !avif) continue;
+      let image: ImageBitmap | HTMLImageElement;
+      try {
+        const blob = await (await fetch(url)).blob();
+        // decoded away from the page's own thread, so nothing stutters while the reader is on the way down
+        image = await createImageBitmap(blob, { premultiplyAlpha: cut ? "premultiply" : "none", colorSpaceConversion: "none" });
+      } catch {
+        if (light) {
+          avif = false;
+          continue;
+        }
+        image = new Image();
+        image.src = url;
+        await image.decode();
+      }
+      if (gone || gl.isContextLost()) return;
+      const texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, cut);
+      gl.texImage2D(gl.TEXTURE_2D, 0, cut ? gl.RGBA : gl.RGB, cut ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, image);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      // a page of many small pictures would bleed into itself if it were shrunk
+      const page = cut || key === "tree";
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, page ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
+      if (!page) gl.generateMipmap(gl.TEXTURE_2D);
+      pictures.set(key, texture);
+      if ("close" in image) image.close();
+      wake();
+      return;
     }
   };
-
-  const early = setTimeout(fetchAll, 2200);
+  const fetchAll = async () => {
+    if (asked) return;
+    asked = true;
+    for (const later of [false, true]) await Promise.allSettled(files.filter((f) => !!f.later === later).map(bring));
+    if (!gone) document.dispatchEvent(new Event(PICTURES_IN));
+  };
+  // as soon as the first screen is drawn: on a slow line every second counts
+  const early = setTimeout(fetchAll, 250);
 
   /* ── the big words behind each phone ── */
   interface Word {
@@ -495,7 +506,8 @@ export function createApps({ gl, program, common, wake }: Kit, files: Record<str
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
 
-      const press = pictures.get("press");
+      const all = pictures.get("press");
+      const press = all ?? pictures.get("pose");
       if (show.key === "coach" && glass && press) {
         const g = mix(1, 1.98, out);
         const w = (0.592 * SCREEN.w * g) / 2;
@@ -515,7 +527,8 @@ export function createApps({ gl, program, common, wake }: Kit, files: Record<str
         gl.bindTexture(gl.TEXTURE_2D, press);
         gl.uniform4f(athlete.where("uQuad"), -0.13 * out, feet + h * 0.955, w, h);
         gl.uniform1f(athlete.where("uLift"), FRONT + 0.004 + 0.3 * out);
-        gl.uniform4f(athlete.where("uFrom"), (pose % PRESS.cols) / PRESS.cols, Math.floor(pose / PRESS.cols) / PRESS.rows, 1 / PRESS.cols, 1 / PRESS.rows);
+        if (all) gl.uniform4f(athlete.where("uFrom"), (pose % PRESS.cols) / PRESS.cols, Math.floor(pose / PRESS.cols) / PRESS.rows, 1 / PRESS.cols, 1 / PRESS.rows);
+        else gl.uniform4f(athlete.where("uFrom"), 0, 0, 1, 1);
         gl.uniform1f(athlete.where("uAlpha"), smooth(-0.3, 0.02, t));
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }

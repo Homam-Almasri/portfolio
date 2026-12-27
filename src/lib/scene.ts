@@ -1,3 +1,4 @@
+import type { PictureFile } from "../data/apps";
 import { createApps } from "./apps";
 import { createSand } from "./sand";
 import { createTubes } from "./tubes";
@@ -51,7 +52,7 @@ export interface SceneOptions {
   name: HTMLElement;
   light: Light;
   /** pictures of the apps: a screen for each phone, and what stands in front of it */
-  files: Record<string, string>;
+  files: PictureFile[];
   /** no motion of its own: drawn only when the page scrolls or changes size */
   still: boolean;
   onLost: () => void;

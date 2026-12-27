@@ -1,13 +1,18 @@
 import Live from "../components/Live";
+import joyboxAvif from "../assets/work/joybox.avif";
 import joybox from "../assets/work/joybox.webp";
 import { lit } from "../lib/lights";
+import { usePicturesIn } from "../lib/use-pictures-in";
 import Fleet from "./Fleet";
 import Sites from "./Sites";
 import Zahi from "./Zahi";
 
 const JOYBOX = "https://joybox-me.com/en/";
+/** a few blurred dots of the picture, there from the start */
+const FIRST = "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAQBACdASocABAAPu1iqk2ppaQiMAgBMB2JbAABH68luC99vJ3e7sGgAAD+/GgeeQ0QP+y2VKuQE4Uk71c/qi8Rnn1O6yGF7JqosF/vfnSza61P+dt1R+e5Pg46aE4PADirzkJ5pwARyjhjULDCNWlCenKdYSYAAAA=";
 
 export default function Work({ onBusy }: { onBusy: (busy: boolean) => void }) {
+  const early = usePicturesIn();
   return (
     <>
       <Fleet />
@@ -18,8 +23,11 @@ export default function Work({ onBusy }: { onBusy: (busy: boolean) => void }) {
         </h3>
         <div className="joybox__show">
           <Live url={JOYBOX} title="JoyBox website" onBusy={onBusy}>
-            <a className="shot" href={JOYBOX} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
-              <img src={joybox} alt="" width={1600} height={900} loading="lazy" decoding="async" />
+            <a className="shot" href={JOYBOX} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" style={{ backgroundImage: `url(${FIRST})` }}>
+              <picture>
+                <source srcSet={joyboxAvif} type="image/avif" />
+                <img src={joybox} alt="" width={1600} height={900} loading={early ? "eager" : "lazy"} decoding="async" />
+              </picture>
             </a>
           </Live>
         </div>
