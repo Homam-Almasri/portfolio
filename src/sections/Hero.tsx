@@ -14,9 +14,7 @@ export default function Hero({ light, onLight }: { light: Light; onLight: (light
       <div className="hero__foot">
         <div className="hero__say">
           <p className="hero__role">{personal.title}</p>
-          <p className="hero__lede">
-            I lead development teams and build payroll, ERP and real-time systems, then prove the numbers add up.
-          </p>
+          <p className="hero__lede">I do the whole job: planning, design, code, launch and hosting.</p>
           <div className="hero__go">
             <a className="pill pill--bright" href="#work">
               See the work

@@ -1,4 +1,5 @@
 import { PICTURES_IN, type PictureFile } from "../data/apps";
+import { afterFirst, loadPicture } from "./picture";
 import type { Kit, Program } from "./scene";
 import {
   ATHLETE,
@@ -232,48 +233,30 @@ export function createApps({ gl, program, common, wake }: Kit, files: PictureFil
   const pictures = new Map<string, WebGLTexture>();
   let asked = false;
   let gone = false;
-  let avif = true;
   const bring = async ({ key, urls }: PictureFile) => {
     /* the athlete is cut out; everything else fills its picture */
     const cut = key === "press" || key === "pose";
-    for (const url of urls) {
-      const light = url.endsWith(".avif");
-      if (light && !avif) continue;
-      let image: ImageBitmap | HTMLImageElement;
-      try {
-        const blob = await (await fetch(url)).blob();
-        // decoded away from the page's own thread, so nothing stutters while the reader is on the way down
-        image = await createImageBitmap(blob, { premultiplyAlpha: cut ? "premultiply" : "none", colorSpaceConversion: "none" });
-      } catch {
-        if (light) {
-          avif = false;
-          continue;
-        }
-        image = new Image();
-        image.src = url;
-        await image.decode();
-      }
-      if (gone || gl.isContextLost()) return;
-      const texture = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, cut);
-      gl.texImage2D(gl.TEXTURE_2D, 0, cut ? gl.RGBA : gl.RGB, cut ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, image);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      // a page of many small pictures would bleed into itself if it were shrunk
-      const page = cut || key === "tree";
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, page ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
-      if (!page) gl.generateMipmap(gl.TEXTURE_2D);
-      pictures.set(key, texture);
-      if ("close" in image) image.close();
-      wake();
-      return;
-    }
+    const image = await loadPicture(urls, cut);
+    if (!image || gone || gl.isContextLost()) return;
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, cut);
+    gl.texImage2D(gl.TEXTURE_2D, 0, cut ? gl.RGBA : gl.RGB, cut ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, image);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    // a page of many small pictures would bleed into itself if it were shrunk
+    const page = cut || key === "tree";
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, page ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
+    if (!page) gl.generateMipmap(gl.TEXTURE_2D);
+    pictures.set(key, texture);
+    if ("close" in image) image.close();
+    wake();
   };
   const fetchAll = async () => {
     if (asked) return;
     asked = true;
+    await afterFirst();
     for (const later of [false, true]) await Promise.allSettled(files.filter((f) => !!f.later === later).map(bring));
     if (!gone) document.dispatchEvent(new Event(PICTURES_IN));
   };

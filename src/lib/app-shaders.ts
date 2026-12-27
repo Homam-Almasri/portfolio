@@ -2,7 +2,7 @@ import { COMMON } from "./shaders";
 
 /* Shaders of the phones (apps.ts). A phone is 1 wide; `face` is a place on its front, with 0,0 in the middle. */
 
-const STAND = `
+export const STAND = `
 uniform mat3 uTurn;
 uniform vec3 uAt;
 uniform vec4 uView; /* the part of the screen its own sheet shows: middle, half size */
@@ -13,7 +13,7 @@ vec4 stand(vec3 p) {
   return vec4((s - uView.xy * away) / uView.zw, (away * (f + n) - 2. * f * n) / (f - n), away);
 }`;
 
-const ROUND = `
+export const ROUND = `
 float roundBox(vec2 p, vec2 half_, float r) {
   vec2 d = abs(p) - half_ + r;
   return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r;

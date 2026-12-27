@@ -2,6 +2,7 @@ import type { PictureFile } from "../data/apps";
 import { createApps } from "./apps";
 import { createSand } from "./sand";
 import { createTubes } from "./tubes";
+import { createWhole } from "./whole";
 import { LIGHTS, type Light } from "./lights";
 import { BLUR, COLUMN, COLUMN_VERTEX, FINISH, QUAD, WORLD } from "./shaders";
 
@@ -242,7 +243,7 @@ export function createScene(canvas: HTMLCanvasElement, { name, light, files, sti
         last = e.dataset.light as Light;
       } else stops.push({ top: top(e), tones: tones(e.dataset.light as Light) });
     }
-    work = stops[1]?.top ?? height * 3;
+    work = top(document.querySelector(".whole__stage")!.parentElement!) + height * 0.7; // here the columns part, to make room
     const column = document.querySelector(".jobs .chart")?.getBoundingClientRect();
     edge = column ? column.width / width : 0.9;
 
@@ -307,7 +308,7 @@ export function createScene(canvas: HTMLCanvasElement, { name, light, files, sti
   };
   const kit: Kit = { gl, program, common, wake: () => wake() };
   const apps = createApps(kit, files);
-  const acts = [createTubes(kit), createSand(kit)].filter((a) => a !== null);
+  const acts = [createWhole(kit), createTubes(kit), createSand(kit)].filter((a) => a !== null);
 
   const draw = () => {
     const s = scroll;

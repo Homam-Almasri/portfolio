@@ -4,12 +4,12 @@ import Header from "./components/Header";
 import type { Light } from "./lib/lights";
 import Apps from "./sections/Apps";
 import Contact from "./sections/Contact";
-import Dive from "./sections/Dive";
 import Experience from "./sections/Experience";
 import Hero from "./sections/Hero";
 import Hire from "./sections/Hire";
 import More from "./sections/More";
 import Skills from "./sections/Skills";
+import Whole from "./sections/Whole";
 import Work from "./sections/Work";
 
 export default function App() {
@@ -21,7 +21,7 @@ export default function App() {
       <Header />
       <main>
         <Hero light={light} onLight={setLight} />
-        <Dive />
+        <Whole />
         <Apps />
         <Work onBusy={setResting} />
         <More />
