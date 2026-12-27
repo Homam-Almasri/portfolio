@@ -12,7 +12,7 @@ export default function Zahi() {
           <p className="sand__count">
             <span data-count>16,839</span>
           </p>
-          <p>functions in its code. I had every one of them mapped, to know what a change touches before I make it.</p>
+          <p>functions in its code. I&nbsp;work on it with my&nbsp;team.</p>
         </div>
         <div className="sand__ground" aria-hidden="true">
           {/* the same curve in plain dots, for a browser without the scene */}
@@ -26,7 +26,7 @@ export default function Zahi() {
           </svg>
         </div>
         <div className="sand__foot">
-          <p>34 reports checked against the database. 51 invoices that were posted twice, traced and repaired. A trial balance that balances.</p>
+          <p>Together we checked 34 reports against the database and repaired 51 invoices posted twice.</p>
           <p>Laravel 10, Angular 15, MySQL, Node.js</p>
         </div>
       </div>

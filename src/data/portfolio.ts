@@ -48,8 +48,8 @@ export const portfolio = {
         "Lead the team through the whole cycle: scope, architecture, sprint plans, code review, release and support",
         "Built and operate FleetOps, a payroll and operations platform for a delivery fleet in Kuwait (Laravel 13, React 19, MySQL)",
         "Guard its payroll with 530+ automated tests and a gate that recalculates frozen production months before each release. An independent recalculation of one month matched on all 1,974 checks",
-        "Supervise the Zahi ERP: audited 34 reports, fixed the trial balance and sales-return pricing at the root, and added year-end closing with stock count and period lock",
-        "Traced 51 invoices posted twice in that ERP to overlapping requests, added a row lock and repaired the live data",
+        "Supervise the Zahi ERP with a team: we audited 34 reports, fixed the trial balance and sales-return pricing, and added year-end closing",
+        "With the same team, traced 51 invoices posted twice to overlapping requests, added a row lock and repaired the live data",
         "Delivered a TV channel app from zero in one month, then its bilingual website with live streams",
         "Took over a live school system with no version control on its server, stabilized it, then led its rebuild from zero as Aalamy",
         "Set up Odoo 20 on Docker and PostgreSQL with a client pipeline for JoyBox, an official Odoo partner",
@@ -141,63 +141,11 @@ export const portfolio = {
       type: "3D and AI",
     },
     {
-      name: "Sheikh Anas Platform",
-      description:
-        "Lectures, sermons, news and events in Arabic and English, edited right on the page, with roles and an image library.",
-      tech: ["React", "Vite", "Express", "SQLite", "Tailwind CSS"],
-      type: "Full stack, with AI",
-      url: "https://anasdawamna.com/",
-    },
-    {
-      name: "Nour Organization Website",
-      description:
-        "A nonprofit in Arabic and English: programs, events, blog, gallery and volunteering, edited on the page, with an inbox for what visitors send.",
-      tech: ["React", "Vite", "Express", "SQLite", "JWT"],
-      type: "Full stack, with AI",
-      url: "https://nour-org.joybox-me.com/",
-    },
-    {
-      name: "Riyad Al-Salihin TV App",
-      description:
-        "Complete TV channel application delivered from scratch in one month. Features live stream sharing, media playlists, video uploads, and interactive gaming modules.",
-      tech: ["Laravel", "PHP", "MySQL", "REST API", "Live Streaming"],
-      type: "Project Management",
-      url: "https://riyadalsalihin.tv/",
-    },
-    {
       name: "Real-Time Tracking System",
       description:
         "High-concurrency real-time tracking system built with Go and WebSocket. Uses goroutines for minimal-latency live data updates in a microservice architecture.",
       tech: ["Go", "WebSocket", "Microservices", "REST API"],
       type: "Backend (Go)",
-    },
-    {
-      name: "Multi-Tenant Task Manager",
-      description:
-        "Task management system built with Laravel and Filament PHP featuring robust multi-tenant data isolation and a highly responsive admin interface.",
-      tech: ["Laravel", "Filament PHP", "Multi-Tenancy", "MySQL"],
-      type: "Backend",
-    },
-    {
-      name: "Shefaa Medical Platform",
-      description:
-        "Comprehensive medical reservation system with optimized consultant-patient workflows, doctor booking engine, and multi-role access control.",
-      tech: ["Laravel", "PHP", "MySQL", "REST API"],
-      type: "Backend",
-    },
-    {
-      name: "Course Management System",
-      description:
-        "Full-featured LMS with automated certificate issuance, teacher/student scheduling, admin dashboards, and third-party webhook integrations.",
-      tech: ["Laravel", "PHP", "MySQL", "REST API", "Filament"],
-      type: "Backend",
-    },
-    {
-      name: "Trips Management App",
-      description:
-        "Refactored legacy PHP codebase for trips & booking platform. Designed new APIs and managed FTP deployments with 99.9% uptime.",
-      tech: ["Laravel", "PHP", "MySQL", "FTP/SSH"],
-      type: "Backend (Contract)",
     },
     {
       name: "AI Code Review Pipeline",
@@ -207,39 +155,12 @@ export const portfolio = {
       type: "Automation + AI",
     },
     {
-      name: "School Management System",
+      name: "Riyad Al-Salihin TV App",
       description:
-        "Complete school administration platform with grade tracking, attendance systems, and multi-role admin dashboards.",
-      tech: ["Laravel", "PHP", "MySQL", "Filament"],
-      type: "Backend",
-    },
-    {
-      name: "CRM & Accounting System",
-      description:
-        "Customer relationship management platform with financial reporting tools, data validation pipelines, and granular role-based access control.",
-      tech: ["Laravel", "PHP", "MySQL", "REST API"],
-      type: "Backend",
-    },
-    {
-      name: "Doctor Appointment System",
-      description:
-        "Healthcare scheduling platform with clinic management tools, patient records, and multi-role support for doctors, nurses, and administrators.",
-      tech: ["Laravel", "PHP", "MySQL"],
-      type: "Backend",
-    },
-    {
-      name: "AI Medicine Reader",
-      description:
-        "Innovative AI-powered accessibility tool that identifies medicine names to assist visually impaired users. Combines backend engineering with AI integration.",
-      tech: ["Laravel", "AI/ML APIs", "PHP", "REST API"],
-      type: "Backend + AI",
-    },
-    {
-      name: "Legacy Rails Maintenance",
-      description:
-        "Maintained and optimized legacy Ruby on Rails applications for freelance clients. Refactored codebases for performance, security, and extended lifecycle.",
-      tech: ["Ruby on Rails", "Ruby", "PostgreSQL"],
-      type: "Freelance",
+        "Complete TV channel application delivered from scratch in one month. Features live stream sharing, media playlists, video uploads, and interactive gaming modules.",
+      tech: ["Laravel", "PHP", "MySQL", "REST API", "Live Streaming"],
+      type: "Project Management",
+      url: "https://riyadalsalihin.tv/",
     },
   ] as Project[],
 
