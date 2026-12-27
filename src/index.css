@@ -204,22 +204,8 @@ html:not(.has-scene) .app__name { z-index: 1; }
   @keyframes stand { from { transform: perspective(1500px) translateY(90px) rotateX(46deg) scale(0.8); } }
 }
 
-/* ── five windows ── */
-.sites { min-height: 100svh; padding: 14svh 0 9svh; }
-.sites h2 { padding: 0 var(--edge); text-align: center; }
-.windows { display: flex; align-items: center; gap: clamp(8px, 1vw, 16px); height: min(60svh, 46vw); margin: clamp(24px, 4svh, 52px) auto 0; padding: 0 var(--edge); }
-.window { position: relative; flex: 1 1 0; min-width: 0; height: calc(70% + 30% * var(--tall)); overflow: hidden; border-radius: 400px; text-decoration: none; transform: translateZ(0); transition: flex-grow 0.9s var(--settle), height 0.9s var(--settle), border-radius 0.9s var(--settle); box-shadow: 0 40px 90px -34px #000; }
-.window.is-open { flex-grow: 5.4; height: 100%; border-radius: clamp(26px, 3vw, 46px); }
-.window picture, .shot picture { display: contents; }
-.window, .shot { background-size: cover; background-position: var(--at, 50%) 50%; }
-.window img { width: 100%; height: 100%; object-fit: cover; object-position: var(--at) 50%; filter: brightness(0.72) saturate(0.9); transition: filter 0.6s; }
-.window.is-open img { filter: none; }
-.window::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 2px 1px color-mix(in oklab, var(--c5), transparent 25%), inset 0 0 0 1px color-mix(in oklab, var(--c4), transparent 55%), inset 10px 0 26px -14px var(--c4), inset -10px 0 26px -14px var(--c4); }
-.window__say { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; padding: 90px 32px 24px; background: linear-gradient(transparent, rgb(4 8 26 / 0.88)); white-space: nowrap; opacity: 0; transition: opacity 0.25s; }
-.window.is-open .window__say { opacity: 1; transition: opacity 0.6s 0.35s; }
-.window__say strong { font-size: clamp(18px, 1.7vw, 25px); font-weight: 600; }
-.window__say span + span { margin-left: auto; color: var(--c4); }
-
+.shot picture { display: contents; }
+.shot { background-size: cover; }
 .shot { display: block; position: relative; overflow: hidden; border-radius: clamp(18px, 3vw, 44px); box-shadow: 0 50px 120px -30px color-mix(in oklab, var(--c2), transparent 20%); }
 .shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1.5px 0 color-mix(in oklab, var(--c5), transparent 15%), inset 0 0 0 1px color-mix(in oklab, var(--c4), transparent 65%), inset 0 0 50px -12px var(--c3); transition: box-shadow 0.4s; }
 .shot:hover::after { box-shadow: inset 0 1.5px 0 #fff, inset 0 0 0 1.5px var(--c4), inset 0 0 90px -12px var(--c3); }
@@ -439,11 +425,6 @@ html:not(.has-scene) .app__name { z-index: 1; }
   .sand__foot p:last-child { text-align: left; }
   .joybox__words { grid-template-columns: 1fr; margin-top: 48px; }
   .joybox__words p + p { text-align: left; }
-  .windows { height: 62svh; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: 0; padding: 0 19vw; gap: 14px; }
-  .window, .window.is-open { flex: none; width: 62vw; height: 100%; border-radius: 400px; scroll-snap-align: center; }
-  .window img { filter: none; }
-  .window__say, .window.is-open .window__say { flex-direction: column; align-items: center; gap: 0; padding: 170px 20px 58px; background: linear-gradient(transparent, rgb(4 8 26 / 0.9) 62%); font-size: 15px; line-height: 1.4; white-space: normal; text-align: center; opacity: 1; }
-  .window__say span + span { margin: 0; }
   .skills dl div { grid-template-columns: 1fr; }
 }
 

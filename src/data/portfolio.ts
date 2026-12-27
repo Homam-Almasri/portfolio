@@ -141,11 +141,28 @@ export const portfolio = {
       type: "3D and AI",
     },
     {
+      name: "Sheikh Anas Platform",
+      description:
+        "Lectures, sermons, news and events in Arabic and English, edited right on the page, with roles and an image library.",
+      tech: ["React", "Vite", "Express", "SQLite", "Tailwind CSS"],
+      type: "Full stack, with AI",
+      url: "https://anasdawamna.com/",
+    },
+    {
+      name: "Nour Organization Website",
+      description:
+        "A nonprofit in Arabic and English: programs, events, blog, gallery and volunteering, edited on the page, with an inbox for what visitors send.",
+      tech: ["React", "Vite", "Express", "SQLite", "JWT"],
+      type: "Full stack, with AI",
+      url: "https://nour-org.joybox-me.com/",
+    },
+    {
       name: "Riyad Al-Salihin TV App",
       description:
         "Complete TV channel application delivered from scratch in one month. Features live stream sharing, media playlists, video uploads, and interactive gaming modules.",
       tech: ["Laravel", "PHP", "MySQL", "REST API", "Live Streaming"],
       type: "Project Management",
+      url: "https://riyadalsalihin.tv/",
     },
     {
       name: "Real-Time Tracking System",

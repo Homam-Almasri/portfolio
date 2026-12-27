@@ -35,7 +35,7 @@ function Slab({ p, i }: { p: Project; i: number }) {
               <>
                 {". "}
                 <a href={p.url} target="_blank" rel="noopener noreferrer">
-                  {p.url.replace("https://", "")}
+                  {p.url.replace("https://", "").replace(/\/$/, "")}
                 </a>
               </>
             )}

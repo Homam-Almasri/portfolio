@@ -4,7 +4,6 @@ import joybox from "../assets/work/joybox.webp";
 import { lit } from "../lib/lights";
 import { usePicturesIn } from "../lib/use-pictures-in";
 import Fleet from "./Fleet";
-import Sites from "./Sites";
 import Zahi from "./Zahi";
 
 const JOYBOX = "https://joybox-me.com/en/";
@@ -39,7 +38,6 @@ export default function Work({ onBusy }: { onBusy: (busy: boolean) => void }) {
           <p>TypeScript, Three.js, WebGL, GSAP, Vite</p>
         </div>
       </section>
-      <Sites />
     </>
   );
 }
