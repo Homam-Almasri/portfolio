@@ -2,7 +2,9 @@ import { useState } from "react";
 import Backdrop from "./components/Backdrop";
 import Header from "./components/Header";
 import type { Light } from "./lib/lights";
+import Apps from "./sections/Apps";
 import Contact from "./sections/Contact";
+import Dive from "./sections/Dive";
 import Experience from "./sections/Experience";
 import Hero from "./sections/Hero";
 import Hire from "./sections/Hire";
@@ -19,6 +21,8 @@ export default function App() {
       <Header />
       <main>
         <Hero light={light} onLight={setLight} />
+        <Dive />
+        <Apps />
         <Work onBusy={setResting} />
         <More />
         <Experience />

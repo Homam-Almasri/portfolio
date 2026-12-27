@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { portfolio, type Project } from "../data/portfolio";
 import { LIGHTS, lit } from "../lib/lights";
 
-const rest = portfolio.projects.slice(5);
+const rest = portfolio.projects;
 const tones = LIGHTS.arctic.tones;
 
 /** The tone at t, from 0 (darkest) to 1 (lightest). */
@@ -29,7 +29,17 @@ function Slab({ p, i }: { p: Project; i: number }) {
       <div className="slab__fold" id={id}>
         <div>
           <p>{p.description}</p>
-          <p>Built with {p.tech.join(", ")}</p>
+          <p>
+            Built with {p.tech.join(", ")}
+            {p.url && (
+              <>
+                {". "}
+                <a href={p.url} target="_blank" rel="noopener noreferrer">
+                  {p.url.replace("https://", "")}
+                </a>
+              </>
+            )}
+          </p>
         </div>
       </div>
     </li>

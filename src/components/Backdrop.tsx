@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { APP_FILES } from "../data/apps";
 import type { Light } from "../lib/lights";
 import type { Scene } from "../lib/scene";
 
@@ -22,7 +23,7 @@ export default function Backdrop({ light, resting }: { light: Light; resting: bo
       .then(([{ createScene }]) => {
         if (gone || !canvas.current || !name) return;
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        scene.current = createScene(canvas.current, { name, light: first.current, still, onLost: dark });
+        scene.current = createScene(canvas.current, { name, light: first.current, files: APP_FILES, still, onLost: dark });
         root.classList.add("has-scene");
       })
       .catch((e) => {

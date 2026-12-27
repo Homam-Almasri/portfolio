@@ -10,9 +10,9 @@ in vec2 corner;
 out vec2 q;
 void main() { q = corner; gl_Position = vec4(corner, 0., 1.); }`;
 
-const COMMON = `#version 300 es
+export const COMMON = `#version 300 es
 precision highp float;
-uniform float uTime, uAspect, uTan, uDist, uCam, uHorizon, uLine, uSun, uScroll, uGlow, uFit;
+uniform float uLean, uTime, uAspect, uTan, uDist, uCam, uHorizon, uLine, uSun, uScroll, uGlow, uFit;
 uniform vec2 uPointer;
 uniform vec3 uAir[6];
 uniform vec3 uSea[6];
@@ -166,7 +166,8 @@ out vec2 q;
 out float u, y;
 flat out float top, radius, seed, depth, along;
 void main() {
-  float x = column.x, away = uDist - column.y;
+  float away = uDist - column.y;
+  float x = column.x + uLean * column.y / uDist * 1.6 - uLean * .12;
   seed = column.w;
   radius = column.z;
   depth = -column.y;
@@ -268,7 +269,8 @@ void main() {
   vec3 c = vec3(0);
   float w[5] = float[5](.227, .1946, .1216, .054, .0162);
   for (int i = -4; i < 5; i++) {
-    vec3 s = texture(uImage, uv + uStep * float(i) * 1.5).rgb;
+    vec4 p = texture(uImage, uv + uStep * float(i) * 1.5);
+    vec3 s = p.rgb * (uCut > 0. ? mix(.12, 1., p.a) : 1.);
     c += (uCut > 0. ? s * smoothstep(uCut, 1., max(s.r, max(s.g, s.b))) : s) * w[abs(i)];
   }
   color = vec4(c, 1);
@@ -286,7 +288,8 @@ float grain(vec2 p) {
 }
 void main() {
   vec2 uv = q * .5 + .5;
-  vec3 c = texture(uImage, uv).rgb + texture(uBloom, uv).rgb * .75;
+  vec4 p = texture(uImage, uv);
+  vec3 c = p.rgb + texture(uBloom, uv).rgb * .75 * mix(.16, 1., p.a);
   if (abs(uLine) < 1.2) {
     float d = q.y - waterline(q.x);
     c *= 1. - .5 * exp(-pow((d + .03) * 38., 2.));

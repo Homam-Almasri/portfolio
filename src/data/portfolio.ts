@@ -1,15 +1,9 @@
-import joyboxShot from "../assets/work/joybox.jpg";
-import nourShot from "../assets/work/nour.jpg";
-import sheikhAnasShot from "../assets/work/sheikh-anas.jpg";
-
 export interface Project {
   name: string;
   description: string;
   tech: string[];
   type: string;
-  /** public address and a screenshot of it, when the project has one */
   url?: string;
-  image?: string;
 }
 
 export interface Job {
@@ -51,13 +45,15 @@ export const portfolio = {
       type: "Full-Time",
       location: "Damascus, Syria",
       highlights: [
-        "Built and operate FleetOps, a fleet and driver-payroll platform for a Kuwait delivery operator (Laravel 13, React 18) — contracts, daily logs, tiered and zone-based driver pay, client billing, contract profitability, and bank/cash salary disbursement",
-        "Guarded its payroll with 330+ automated tests and a golden-master gate that recalculates every payroll sheet against frozen production data before each deploy",
-        "Rapidly delivered the 'Riad Alsalheen' TV Channel App from scratch in just one month — live streaming, media playlists, video uploads, and interactive gaming modules",
-        "Supervise the Zahi ERP (inventory, invoicing, accounting) — audited 34 reports against the database and fixed sales-return pricing, journal-balance and trial-balance errors",
-        "Lead cross-functional development teams through the full SDLC, ensuring on-time delivery of enterprise-grade systems",
-        "Act as primary technical architect, translating complex business requirements into actionable sprint milestones and technical specs",
-        "Standardized CI/CD workflows and implemented rigorous peer-review processes to maintain high code quality",
+        "Lead the team through the whole cycle: scope, architecture, sprint plans, code review, release and support",
+        "Built and operate FleetOps, a payroll and operations platform for a delivery fleet in Kuwait (Laravel 13, React 19, MySQL)",
+        "Guard its payroll with 530+ automated tests and a gate that recalculates frozen production months before each release. An independent recalculation of one month matched on all 1,974 checks",
+        "Supervise the Zahi ERP: audited 34 reports, fixed the trial balance and sales-return pricing at the root, and added year-end closing with stock count and period lock",
+        "Traced 51 invoices posted twice in that ERP to overlapping requests, added a row lock and repaired the live data",
+        "Delivered a TV channel app from zero in one month, then its bilingual website with live streams",
+        "Took over a live school system with no version control on its server, stabilized it, then led its rebuild from zero as Aalamy",
+        "Set up Odoo 20 on Docker and PostgreSQL with a client pipeline for JoyBox, an official Odoo partner",
+        "Standardized CI/CD and peer review, and automated a first review of every Git push with n8n and AI",
       ],
     },
     {
@@ -69,9 +65,9 @@ export const portfolio = {
       type: "Freelance / Contract",
       location: "Remote",
       highlights: [
-        "Go developer (Jan — Mar 2026) — engineered a high-concurrency real-time tracking system with Go and WebSocket, using goroutines for low-latency live updates in a microservice that integrates with existing platforms",
-        "Laravel developer, Azzain Company, Saudi Arabia (May — Sep 2025) — refactored legacy PHP for a Trips Management Application and ran production deployments over SSH/FTP with 99.9% uptime during critical updates",
-        "Ruby on Rails developer (Jun — Nov 2025) — stabilized legacy Rails applications with security patches and database optimization, delivering client features under strict deadlines",
+        "Go developer, Jan to Mar 2026: wrote a real-time tracking microservice with WebSocket and goroutines, built for many live connections at low latency",
+        "Ruby on Rails developer, Jun to Nov 2025: stabilized legacy Rails applications with security patches and database tuning, and shipped client features on tight deadlines",
+        "Laravel developer at Azzain Company, Saudi Arabia, May to Sep 2025: refactored a legacy PHP trips management application and ran its production deployments with 99.9% uptime",
       ],
     },
     {
@@ -83,12 +79,11 @@ export const portfolio = {
       type: "Full-Time",
       location: "Damascus, Syria",
       highlights: [
-        "Architected a Multi-Tenant Task Management System using Laravel and Filament PHP with robust data isolation",
-        "Refactored core logic for 'Shefaa' medical reservation platform — optimized consultant-patient workflow and doctor booking engine",
-        "Spearheaded the Course Management System — automated certificate issuance, teacher/student scheduling, admin dashboards",
-        "Developed high-traffic RESTful APIs for School Management Systems and Doctor Appointment portals",
-        "Reduced API response time by 30% by refactoring legacy backend logic and optimizing MySQL queries and indexing",
-        "Integrated third-party services and webhooks to automate educational workflows and payment notifications",
+        "Built a multi-tenant task management system on Filament with strict data isolation between companies",
+        "Reworked the core of Shefaa, a medical platform: the consultation workflow and the booking engine",
+        "Built a course management system with automatic certificates, scheduling and admin dashboards",
+        "Wrote REST APIs for school and clinic portals and cut response time by 30% through query tuning and MySQL indexing",
+        "Connected payment and education services through third-party APIs and webhooks",
       ],
     },
     {
@@ -100,9 +95,7 @@ export const portfolio = {
       type: "Full-Time",
       location: "Damascus, Syria",
       highlights: [
-        "Executed comprehensive test plans, test cases, and regression testing for enterprise web applications",
-        "Collaborated with developers to identify, document, and resolve defects",
-        "Verified cross-browser compatibility and responsive design for user-facing modules",
+        "Wrote and ran test plans, regression tests, and cross-browser and responsive checks for company web applications",
       ],
     },
   ] as Job[],
@@ -114,99 +107,41 @@ export const portfolio = {
     gpa: "3.5 / 4.0",
   },
 
-  skills: {
-    management: [
-      "Technical Project Management",
-      "Agile / Scrum",
-      "ERP Supervision",
-      "Team Leadership",
-      "SDLC",
-    ],
-    backend: [
-      "PHP / Laravel",
-      "Filament PHP",
-      "Go (Golang)",
-      "Ruby on Rails",
-      "RESTful APIs",
-      "MySQL",
-    ],
-    frontend: [
-      "Vue.js",
-      "JavaScript",
-      "Livewire / Alpine.js",
-      "HTML5 / CSS3",
-      "React (AI-Guided)",
-      "Flutter (AI-Guided)",
-      "Three.js / WebGL (AI-Guided)",
-    ],
-    tools: [
-      "Git / CI/CD",
-      "AWS",
-      "SSH / FTP",
-      "Postman",
-      "n8n Automation",
-    ],
-    concepts: [
-      "Multi-Tenant Architecture",
-      "Microservices",
-      "Real-Time Data Tracking",
-      "Clean Architecture",
-      "SOLID Principles",
-      "MCP for AI",
-    ],
-  },
+  skills: [
+    ["Backend", "PHP, Laravel 10 to 13, Filament, REST APIs, Sanctum, queues, Go, WebSocket, Node.js, Ruby on Rails"],
+    ["Data", "MySQL, PostgreSQL, SQLite, Redis, multi-tenant design, query tuning, data migrations"],
+    ["Web and mobile", "React, TypeScript, Vite, Tailwind CSS, Flutter, Three.js, WebGL, GSAP, Livewire, Alpine.js, Vue.js, Angular"],
+    ["Testing", "PHPUnit, Pest, Vitest, Playwright, PHPStan, golden-master and end-to-end tests"],
+    ["Infrastructure", "Linux VPS, Apache, Docker, Git, CI/CD, GitHub Actions, systemd, AWS, SSH, Postman"],
+    ["AI", "Claude Code (sub-agents, skills, MCP connectors), prompt engineering, n8n, Gemini, AI code review"],
+    ["Management", "Agile, Scrum, scope and acceptance criteria, team leadership, code review, ERP and Odoo projects"],
+  ] as [string, string][],
 
+  /** what does not have a scene of its own on the page */
   projects: [
     {
-      name: "FleetOps — Fleet & Payroll Platform",
+      name: "Payroll Gate",
       description:
-        "Fleet and driver-payroll platform for a Kuwait delivery operator: contracts, daily logs, tiered and zone-based driver pay, client billing, contract profitability, and bank/cash salary disbursement. Guarded by 330+ automated tests and a golden-master payroll check.",
-      tech: ["Laravel 13", "PHP 8.4", "MySQL", "React 18", "PHPUnit"],
-      type: "Full Build",
+        "The release check of a payroll as public code: it recalculates a frozen month and refuses the release when a single figure moves. Invented data.",
+      tech: ["PHP", "PHPUnit", "PHPStan", "GitHub Actions"],
+      type: "Open code",
+      url: "https://github.com/Homam-Almasri/payroll-gate",
     },
     {
-      name: "JoyBox Website — The Box",
+      name: "Zahi Static Checks",
       description:
-        "Framework-free, scroll-driven 3D company site where the logo is a lit WebGL object that opens as the reader scrolls. GPU fluid simulation, eight live interactive cards, a playable 3D mini-game, Arabic/English, and a no-WebGL fallback.",
-      tech: ["TypeScript", "Three.js", "WebGL", "GSAP", "Vite"],
-      type: "Frontend (AI-Guided)",
-      url: "https://joybox-me.com/en/",
-      image: joyboxShot,
+        "Finds permission, endpoint and type errors across a Laravel and Angular codebase before they merge. A baseline makes CI fail only on new ones.",
+      tech: ["Node.js", "Laravel", "Angular"],
+      type: "Tooling",
     },
     {
-      name: "Zahi ERP — Accounting & Distribution",
-      description:
-        "Accounting-correctness work on a large modular ERP: server-side sales-return pricing, balanced journal entries, trial balance, and opening/closing balances on reports. Audited 34 reports and built a static-analysis tool that runs in CI.",
-      tech: ["Laravel 10", "Angular 15", "MySQL", "Node.js"],
-      type: "ERP / Accounting",
+      name: "Motion films",
+      description: "3D launch films and long video guides, made with AI and rendered from scripts.",
+      tech: ["Blender", "Python", "Playwright", "ffmpeg"],
+      type: "3D and AI",
     },
     {
-      name: "Sheikh Anas Al-Dawamneh Platform",
-      description:
-        "Bilingual Arabic/English academic platform for lectures, sermons, news and events, with in-page live editing, save-and-publish, role-based access, and an image library with cropping. Deployed on a Linux VPS.",
-      tech: ["React 18", "Vite", "Express", "SQLite", "Tailwind"],
-      type: "Full-Stack (AI-Guided)",
-      url: "https://anasdawamna.com/",
-      image: sheikhAnasShot,
-    },
-    {
-      name: "Nour Organization Website",
-      description:
-        "Bilingual RTL/LTR site for a nonprofit: programs, events, blog, gallery and volunteering, with live content editing, JWT roles, a visitor submissions inbox, rate limiting and honeypot protection.",
-      tech: ["React 18", "Vite", "Express", "SQLite", "JWT"],
-      type: "Full-Stack (AI-Guided)",
-      url: "https://nour-org.joybox-me.com/",
-      image: nourShot,
-    },
-    {
-      name: "Aalamy School Platform",
-      description:
-        "One platform that runs several schools, each with its own data and settings: attendance, worksheets and exams, grades and report cards, and messages between school and family. It works on the web and in one mobile app for teachers, parents and students, and keeps working when the connection drops. Covered by 4,500+ automated tests, and now being prepared for launch.",
-      tech: ["Laravel 13", "React 19", "Flutter", "Go", "Redis", "MySQL"],
-      type: "Web + Mobile (AI-Guided)",
-    },
-    {
-      name: "Riad Alsalheen TV App",
+      name: "Riyad Al-Salihin TV App",
       description:
         "Complete TV channel application delivered from scratch in one month. Features live stream sharing, media playlists, video uploads, and interactive gaming modules.",
       tech: ["Laravel", "PHP", "MySQL", "REST API", "Live Streaming"],

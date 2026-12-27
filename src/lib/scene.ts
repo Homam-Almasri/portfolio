@@ -1,3 +1,6 @@
+import { createApps } from "./apps";
+import { createSand } from "./sand";
+import { createTubes } from "./tubes";
 import { LIGHTS, type Light } from "./lights";
 import { BLUR, COLUMN, COLUMN_VERTEX, FINISH, QUAD, WORLD } from "./shaders";
 
@@ -30,22 +33,37 @@ export interface Scene {
   dispose: () => void;
 }
 
+export interface Program {
+  p: WebGLProgram;
+  where: (key: string) => WebGLUniformLocation | null;
+}
+/** What the other parts of the scene need from it. */
+export interface Kit {
+  gl: WebGL2RenderingContext;
+  program: (vertex: string, fragment: string) => Program;
+  /** Uses a program and tells it what every program here knows: the time, the camera, the light. */
+  common: (p: Program) => void;
+  wake: () => void;
+}
+
 export interface SceneOptions {
   /** drawn into the scene so that the glass can bend it; its own text is hidden by the page */
   name: HTMLElement;
   light: Light;
+  /** pictures of the apps: a screen for each phone, and what stands in front of it */
+  files: Record<string, string>;
   /** no motion of its own: drawn only when the page scrolls or changes size */
   still: boolean;
   onLost: () => void;
 }
 
-export function createScene(canvas: HTMLCanvasElement, { name, light, still, onLost }: SceneOptions): Scene {
+export function createScene(canvas: HTMLCanvasElement, { name, light, files, still, onLost }: SceneOptions): Scene {
   const context = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
   if (!context) throw new Error("WebGL 2 is not available");
   const gl = context;
 
   /* ── programs ── */
-  const program = (vertex: string, fragment: string) => {
+  const program: Kit["program"] = (vertex, fragment) => {
     const p = gl.createProgram();
     for (const [type, source] of [
       [gl.VERTEX_SHADER, vertex],
@@ -71,7 +89,6 @@ export function createScene(canvas: HTMLCanvasElement, { name, light, still, onL
     };
     return { p, where };
   };
-  type Program = ReturnType<typeof program>;
   const world = program(QUAD, WORLD);
   const columns = program(COLUMN_VERTEX, COLUMN);
   const blur = program(QUAD, BLUR);
@@ -250,6 +267,8 @@ export function createScene(canvas: HTMLCanvasElement, { name, light, still, onL
       writeName();
     }
     survey();
+    apps?.measure(width, height);
+    for (const act of acts) act.measure(width, height);
     wake();
   };
 
@@ -263,6 +282,31 @@ export function createScene(canvas: HTMLCanvasElement, { name, light, still, onL
   let mean: number | null = null;
   const pointer = { x: 0, y: 3, seen: false };
   const torch = { x: 0, y: 3 };
+
+  /* what every program knows about the moment */
+  const now = { lean: 0, fit: 1, cam: 0, horizon: 0, line: 0, sun: 0, scroll: 0, glow: 1, sea: air as number[] };
+  const common: Kit["common"] = (p) => {
+    gl.useProgram(p.p);
+    gl.uniform1f(p.where("uTime"), time);
+    gl.uniform1f(p.where("uAspect"), aspect);
+    gl.uniform1f(p.where("uTan"), TAN);
+    gl.uniform1f(p.where("uDist"), dist);
+    gl.uniform1f(p.where("uFit"), now.fit);
+    gl.uniform1f(p.where("uLean"), now.lean);
+    gl.uniform1f(p.where("uCam"), now.cam);
+    gl.uniform1f(p.where("uHorizon"), now.horizon);
+    gl.uniform1f(p.where("uLine"), now.line);
+    gl.uniform1f(p.where("uSun"), now.sun);
+    gl.uniform1f(p.where("uScroll"), now.scroll);
+    gl.uniform1f(p.where("uGlow"), now.glow);
+    gl.uniform2f(p.where("uPointer"), torch.x, torch.y);
+    gl.uniform3fv(p.where("uAir"), air);
+    gl.uniform3fv(p.where("uSea"), now.sea);
+    gl.uniform1i(p.where("uName"), 0);
+  };
+  const kit: Kit = { gl, program, common, wake: () => wake() };
+  const apps = createApps(kit, files);
+  const acts = [createTubes(kit), createSand(kit)].filter((a) => a !== null);
 
   const draw = () => {
     const s = scroll;
@@ -312,24 +356,7 @@ export function createScene(canvas: HTMLCanvasElement, { name, light, still, onL
     /* the columns rise when the page opens, and again with the scroll at the end */
     const dawn = end ? mix(0.1, 1, smooth(finale - height * 0.34, finale - height * 0.08, s)) : 1;
     const rise = (1 - (1 - risen) ** 3) * dawn;
-    const common = (p: Program) => {
-      gl.useProgram(p.p);
-      gl.uniform1f(p.where("uTime"), time);
-      gl.uniform1f(p.where("uAspect"), aspect);
-      gl.uniform1f(p.where("uTan"), TAN);
-      gl.uniform1f(p.where("uDist"), dist);
-      gl.uniform1f(p.where("uFit"), fit);
-      gl.uniform1f(p.where("uCam"), cam);
-      gl.uniform1f(p.where("uHorizon"), horizon);
-      gl.uniform1f(p.where("uLine"), line);
-      gl.uniform1f(p.where("uSun"), end ? 0.4 : rest);
-      gl.uniform1f(p.where("uScroll"), end ? 9 : window.scrollY / height);
-      gl.uniform1f(p.where("uGlow"), mix(0.25, 1, rise));
-      gl.uniform2f(p.where("uPointer"), torch.x, torch.y);
-      gl.uniform3fv(p.where("uAir"), air);
-      gl.uniform3fv(p.where("uSea"), sea);
-      gl.uniform1i(p.where("uName"), 0);
-    };
+    Object.assign(now, { lean: still ? 0 : torch.x * 0.55, fit, cam, horizon, line, sun: end ? 0.4 : rest, scroll: end ? 9 : window.scrollY / height, glow: mix(0.25, 1, rise), sea });
     const into = (t: Target | null) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, t?.frame ?? null);
       gl.viewport(0, 0, t?.w ?? canvas.width, t?.h ?? canvas.height);
@@ -373,6 +400,16 @@ export function createScene(canvas: HTMLCanvasElement, { name, light, still, onL
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     show(1, bloomA.texture);
     drawColumns(1, picture);
+    const view = { width, height, aspect, w: canvas.width, h: canvas.height, time, still, scroll: s, pointer: torch };
+    apps?.draw(view, picture);
+    into(picture);
+    for (const act of acts) {
+      gl.bindVertexArray(plain);
+      act.draw(view);
+    }
+    gl.bindVertexArray(plain);
+    gl.activeTexture(gl.TEXTURE0);
+    show(0, letters);
 
     gl.useProgram(blur.p);
     gl.uniform1i(blur.where("uImage"), 1);
@@ -407,6 +444,7 @@ export function createScene(canvas: HTMLCanvasElement, { name, light, still, onL
 
   const giveUp = () => {
     stopped = true;
+    for (const act of acts) act.quit?.();
     onLost();
   };
 
@@ -497,6 +535,8 @@ export function createScene(canvas: HTMLCanvasElement, { name, light, still, onL
       window.removeEventListener("pointermove", point);
       document.documentElement.removeEventListener("pointerleave", leave);
       canvas.removeEventListener("webglcontextlost", lost);
+      apps?.dispose();
+      for (const act of acts) act.dispose();
       for (const p of [world, columns, blur, finish]) gl.deleteProgram(p.p);
       for (const t of [picture, mirror, bloomA, bloomB]) {
         gl.deleteTexture(t.texture);
